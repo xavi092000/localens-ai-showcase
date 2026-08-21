@@ -81,6 +81,62 @@ See [Architecture](docs/architecture.md) for more detail.
 
 ---
 
+## Example decision flow
+
+A prospective renter comparing two Montréal residences can ask:
+
+> **Which location better fits my daily life, considering transit access, commute, schools, safety, cycling, parking, amenities, and neighborhood context?**
+
+LocaLens does not send this question directly to an LLM and ask it to improvise an answer.
+
+Instead, the system follows an evidence-controlled decision flow:
+
+```text
+User housing question
+        |
+        v
+Intent + address resolution
+        |
+        v
+Relevant domains selected
+        |
+        +---------------------------+
+        |            |              |
+        v            v              v
+    Mobility     Education       Safety
+        |            |              |
+        +------+-----+------+-------+
+               |
+               v
+     Deterministic evidence
+               |
+               v
+       Evidence states
+ KNOWN / PARTIAL / UNAVAILABLE
+               |
+               v
+       Validated context
+               |
+               v
+              LLM
+               |
+               v
+      Grounding / release gates
+               |
+          +----+----+
+          |         |
+       ACCEPT     ABSTAIN
+          |
+          v
+ Grounded decision support
+```
+
+If transit evidence is available but a requested neighborhood indicator cannot be established, the missing information is not silently invented. The supported evidence can still be used while the unsupported portion remains explicitly unavailable or causes the system to abstain when it materially affects the decision.
+
+This separation between **evidence retrieval**, **decision context**, and **language generation** is central to the architecture.
+
+---
+
 ## Reliability model
 
 LocaLens explicitly represents evidence states:
