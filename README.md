@@ -294,3 +294,36 @@ For technical interviews, architecture walkthroughs and selected code reviews ca
 **Production implementation:** private  
 **Public showcase:** documentation-only  
 **Primary goal:** demonstrate production-oriented AI engineering with evidence, evaluation, and controlled failure behavior.
+
+## Recent Engineering Improvements — September 2026
+
+LocaLens has evolved beyond its original architectural showcase, with additional engineering work across residential intelligence, application reliability, and operational visibility.
+
+### Residential Intelligence and User Experience
+
+- Expanded English-language school support.
+- Improved residential address resolution.
+- Refined school-related mobility services.
+- Enhanced Streamlit user-interface workflows.
+
+### Profile Construction and Caching
+
+The application includes section-based residential profile construction, specialized tool invocation, and session-level caching through `SessionProfileCache`.
+
+Recent engineering work also introduced changes related to parallel profile building. No quantified latency improvement is claimed.
+
+### Observability and Diagnostics
+
+An execution-tracing subsystem supports structured event recording, elapsed-time measurement, trace persistence, and failure investigation.
+
+Key components include `ExecutionTrace` and `JsonlTraceStore`.
+
+### Continuous Integration
+
+Recent work expanded automated checks covering residential mobility, school-language handling, address-related workflows, interface behavior, and Streamlit startup.
+
+Cloud-compatible CI checks are separated from tests that require local datasets.
+
+### Engineering Scope
+
+These improvements are based on the current private implementation and its September 2026 development history. The public showcase does not expose the private residential application source code.
