@@ -1,10 +1,17 @@
 # LocaLens AI
 
+## Public evidence boundary
+
+This repository is a documentation-only showcase of a private implementation. Test counts and benchmark conclusions below are author-reported historical results from that private environment. The corresponding test code, execution logs, commit identifiers, and datasets are not published here, so an external reader cannot independently verify them from this repository.
+
+These results are not a claim about the current private branch, a public CI pass, or a currently operating production service. A code walkthrough or a dated, sanitized execution report can be discussed separately; neither is supplied by this public snapshot.
+
+
 > Evidence-grounded AI decision-support for residential location intelligence in Montréal.
 
 LocaLens is a production-oriented AI engineering project that combines deterministic local-data services, geospatial routing, Model Context Protocol (MCP) tools, agentic orchestration, evidence-aware generation, reliability gates, security evaluations, observability, and regression testing.
 
-**The production source code is private.**  
+**The implementation source code is private.**  
 This public repository is a technical showcase: architecture, engineering decisions, validation methodology, and selected results only.
 
 ---
@@ -163,7 +170,7 @@ Abstention is treated as a valid behavior when the available evidence cannot sup
 
 ## Validation results
 
-Latest validated project state:
+Historically reported private-project results (not independently verifiable from this showcase):
 
 | Validation | Result |
 |---|---:|
@@ -290,8 +297,8 @@ For technical interviews, architecture walkthroughs and selected code reviews ca
 
 ## Project status
 
-**Stable runtime:** validated  
-**Production implementation:** private  
+**Runtime validation:** historically reported from the private implementation  
+**Implementation:** private; current deployment status not established here  
 **Public showcase:** documentation-only  
 **Primary goal:** demonstrate production-oriented AI engineering with evidence, evaluation, and controlled failure behavior.
 

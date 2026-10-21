@@ -1,5 +1,12 @@
 # Security
 
+## Public evidence boundary
+
+This repository is a documentation-only showcase of a private implementation. Test counts and benchmark conclusions below are author-reported historical results from that private environment. The corresponding test code, execution logs, commit identifiers, and datasets are not published here, so an external reader cannot independently verify them from this repository.
+
+These results are not a claim about the current private branch, a public CI pass, or a currently operating production service. A code walkthrough or a dated, sanitized execution report can be discussed separately; neither is supplied by this public snapshot.
+
+
 LocaLens treats prompt injection and tool misuse as system-level concerns.
 
 ## Evaluated behaviors
