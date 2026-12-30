@@ -188,6 +188,26 @@ flowchart LR
 - Human approval bound to the exact action, target, incident and content; allowlisting, expiration and replay prevention.
 - Separate GitHub execution and human approver identities.
 
+### Operations Center - interactive offline demonstration
+
+A separate Streamlit interface exercises the existing V2/V3 decision and approval logic using synthetic OTP health observations, a deterministic AI proposal fixture and an in-memory GitHub adapter. The residential application remains unchanged.
+
+| Incident escalation | Human-approved recovery |
+| --- | --- |
+| ![Approval pending](docs/screenshots/ops-center/02-approval-pending.png) | ![Incident closed](docs/screenshots/ops-center/05-incident-closed.png) |
+
+**Complete incident lifecycle**
+
+1. [Healthy baseline](docs/screenshots/ops-center/01-healthy.png) - no mutation.
+2. [Approval pending](docs/screenshots/ops-center/02-approval-pending.png) - no mutation before approval.
+3. [Incident open](docs/screenshots/ops-center/03-issue-open.png) - one simulated creation.
+4. [Recovery confirmed](docs/screenshots/ops-center/04-recovery-awaiting-close.png) - separate closure approval required.
+5. [Incident closed](docs/screenshots/ops-center/05-incident-closed.png) - two authorized simulated mutations in total.
+
+**Validation:** 8/8 functional tests, 1/1 interactive lifecycle test and five real Playwright screenshots completed locally on December 30, 2026.
+
+This is an offline simulation, not live monitoring, a real LLM response or a real GitHub incident. State is session-local in this demonstration.
+
 ### Historical controlled AWS demonstration — October 15, 2026
 
 An EC2-hosted runner received synthetic unhealthy probe results. A real LLM proposed creating a GitHub issue. The operation remained pending without mutation until a designated human approver authorized it through a GitHub comment. Execution then resumed without a second model call and created one issue in a test repository.
