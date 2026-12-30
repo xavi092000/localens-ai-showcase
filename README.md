@@ -11,6 +11,8 @@ These results are not a claim about the current private branch, a public CI pass
 
 LocaLens is a production-oriented AI engineering project that combines deterministic local-data services, geospatial routing, Model Context Protocol (MCP) tools, agentic orchestration, evidence-aware generation, reliability gates, security evaluations, observability, and regression testing.
 
+The project combines two complementary components: residential Decision Intelligence and an Operations Agent for monitoring and human-approved incident management.
+
 **The implementation source code is private.**  
 This public repository is a technical showcase: architecture, engineering decisions, validation methodology, and selected results only.
 
@@ -168,6 +170,60 @@ Abstention is treated as a valid behavior when the available evidence cannot sup
 
 ---
 
+## LocaLens Operations Agent — Agentic Operations & AIOps
+
+The residential decision platform is complemented by an Operations Agent designed to monitor application health, diagnose incidents and coordinate authorized operational actions. The two capabilities are part of the same LocaLens project.
+
+```mermaid
+flowchart TD
+    A["Streamlit / OTP / Docker health probes"] --> B["V1 · Structured observations"]
+    B --> C["V2 · Deterministic rules and incident lifecycle"]
+    B --> D["V3 · LLM diagnostic proposal"]
+    D --> E["Schema and evidence validation"]
+    C --> F["Approval boundary"]
+    E --> F
+    F -->|Approved, scoped and fresh| G["GitHub issue create / update / close"]
+    F -->|Denied, missing or uncertain| H["Fail closed / no mutation"]
+    G --> I["Persistent incident and approval state"]
+    I --> C
+```
+
+### Operational safeguards
+
+- Health probes for Streamlit, OpenTripPlanner and Docker; structured status aggregation.
+- Deterministic incident rules, fingerprint-based deduplication, recovery checks and persistent state.
+- Atomic state writes and inter-process locking; bounded AI budget and deduplicated diagnostics.
+- Structured LLM proposals, rather than unrestricted model-driven execution.
+- Human approval bound to the exact action, target, incident and content; allowlist checks, expiration, replay prevention and fail-closed handling.
+- Separate GitHub execution identity and human approver identity; controlled issue creation, update and closure through the adapter.
+
+### Validation evidence
+
+A targeted offline re-audit of exported Operations Agent source on December 29, 2026 (Montréal) executed the following checks. Network connections and external subprocess launches were blocked; provider and GitHub tests used controlled test transports.
+
+| Test suite | Result |
+|---|---:|
+| V3 plan / AI adapter | 12/12 |
+| OpenAI client with fake transport | 10/10 |
+| GitHub adapter | 14/14 |
+| GitHub adapter integration scenarios | 11/11 |
+| GitHub CLI authentication / transport checks | 26/26 |
+| Human approval boundary (direct test-function execution) | 17/17 |
+| Persistent approval store | 26/26 |
+| Approval verification (SSM test doubles) | 29/29 |
+| GitHub comment approval verification | 21/21 |
+| **Total targeted checks** | **166/166** |
+
+These are author-reported targeted checks, not a complete runtime regression suite or a public CI result. The private source and raw execution logs are not distributed here. The approval boundary tests were invoked directly because pytest was not available in the audit environment.
+
+### Historical controlled cloud demonstration
+
+The private project README records a demonstration on October 15, 2026: an EC2-hosted runner received synthetic unhealthy probe results; a real LLM proposed creating an issue; the proposed operation remained pending with no mutation until a designated human approver authorized it through a GitHub comment. The action then resumed without a second model call, and one issue was created in a test repository.
+
+This is a historical, author-reported controlled demonstration with synthetic fault injection. It was not rerun during the offline audit, and the private issue and raw cloud evidence are not linked publicly. Scheduled operation on EC2 with systemd was documented historically; ongoing availability, unattended production incident remediation and reliability at scale are not established.
+
+---
+
 ## Validation results
 
 Historically reported private-project results (not independently verifiable from this showcase):
@@ -242,6 +298,7 @@ See [Performance Engineering](docs/performance.md).
 - Observability
 - Performance benchmarking
 - Git-based experimental isolation
+- Agentic Operations / AIOps, GitHub issue automation, AWS EC2 and systemd (historical controlled demonstration)
 
 ---
 
@@ -266,6 +323,7 @@ The project includes work in:
 - geospatial/data integration
 - containerized runtime design
 - architectural trade-off analysis
+- operational agents, incident lifecycle, human approval gates and fail-closed execution
 
 ---
 
@@ -334,3 +392,4 @@ Cloud-compatible CI checks are separated from tests that require local datasets.
 ### Engineering Scope
 
 These improvements are based on the current private implementation and its September 2026 development history. The public showcase does not expose the private residential application source code.
+
