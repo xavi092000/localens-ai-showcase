@@ -12,6 +12,25 @@ A complementary **Operations Agent (AIOps)** monitors the application, diagnoses
 
 [Architecture](docs/architecture.md) · [Evaluation](docs/evaluations.md) · [Security](docs/security.md) · [Performance](docs/performance.md) · [Engineering decisions](docs/engineering-decisions.md)
 
+
+## Application walkthrough
+
+Real screenshots of the local Streamlit application, using two
+public Montreal locations as demonstration inputs.
+
+![Metro access comparison](docs/screenshots/04-analysis-overview.png)
+
+The mobility comparison reports estimated metro access times.
+The work section explicitly returns Not Applicable when no
+work address is supplied.
+
+- [Guided welcome and school-language selection](docs/screenshots/01-welcome.png)
+- [Address comparison form](docs/screenshots/03-address-comparison.png)
+- [Mobility comparison and evidence limitations](docs/screenshots/04-analysis-overview.png)
+
+These screenshots illustrate the actual local application workflow,
+not a production deployment or a complete evaluation of all MCP domains.
+
 ## Engineering results
 
 | Residential intelligence | Operational intelligence |
