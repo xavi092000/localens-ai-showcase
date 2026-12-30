@@ -1,395 +1,218 @@
 # LocaLens AI
 
-## Public evidence boundary
+### Evidence-grounded residential intelligence & agentic operations
 
-This repository is a documentation-only showcase of a private implementation. Test counts and benchmark conclusions below are author-reported historical results from that private environment. The corresponding test code, execution logs, commit identifiers, and datasets are not published here, so an external reader cannot independently verify them from this repository.
+LocaLens helps people compare residential locations in Montréal using transportation, education, neighborhood and other local evidence. It combines deterministic geospatial services with an AI orchestration layer that selects relevant tools, builds validated context and produces grounded answers.
 
-These results are not a claim about the current private branch, a public CI pass, or a currently operating production service. A code walkthrough or a dated, sanitized execution report can be discussed separately; neither is supplied by this public snapshot.
+A complementary **Operations Agent (AIOps)** monitors the application, diagnoses incidents and coordinates human-approved GitHub actions.
 
+> The LLM is not the factual authority. Validated evidence is.
 
-> Evidence-grounded AI decision-support for residential location intelligence in Montréal.
+**Two capabilities, one platform:** residential decision intelligence and controlled operational automation.
 
-LocaLens is a production-oriented AI engineering project that combines deterministic local-data services, geospatial routing, Model Context Protocol (MCP) tools, agentic orchestration, evidence-aware generation, reliability gates, security evaluations, observability, and regression testing.
+[Architecture](docs/architecture.md) · [Evaluation](docs/evaluations.md) · [Security](docs/security.md) · [Performance](docs/performance.md) · [Engineering decisions](docs/engineering-decisions.md)
 
-The project combines two complementary components: residential Decision Intelligence and an Operations Agent for monitoring and human-approved incident management.
+## Engineering results
 
-**The implementation source code is private.**  
-This public repository is a technical showcase: architecture, engineering decisions, validation methodology, and selected results only.
+| Residential intelligence | Operational intelligence |
+| --- | --- |
+| **261** Python regression tests passed | **166/166** targeted Operations Agent checks passed |
+| **24/24** failure and complexity scenarios passed | Human-approved GitHub issue lifecycle |
+| **16/16** checks across two security blocks | Controlled AWS EC2 demonstration, October 2026 |
+| **4/4** regression gates passed | Persistent incident and approval state |
 
----
+*Scope: historical, author-reported results from the private implementation. The 166 checks come from the December 29, 2026 targeted offline audit. These are not public CI results or evidence of production-scale reliability.*
 
-## Why this project exists
+## 1. Product & decision workflow
 
-Residential decisions are multi-factor and evidence-sensitive. A useful system must reason across transportation, schools, safety, amenities, cycling, parking, and neighborhood context without turning missing evidence into confident claims.
+**Example user question**
 
-LocaLens is designed around one rule:
+> Which of two Montréal addresses better fits my daily life, considering public transit, commuting, schools, amenities, cycling and other neighborhood indicators?
 
-> **The LLM is not the factual authority. Validated evidence is.**
+LocaLens resolves the locations and intent, selects the applicable domain capabilities, retrieves or computes evidence and builds a context specific to the question. The LLM interprets the validated context instead of generating unsupported local facts. If evidence is insufficient, the system can clarify, retry or abstain.
 
----
+The Streamlit application supports residential profile construction and address comparisons. Its September 2026 development history includes English-language school support, improved address resolution, refined school mobility services and UI improvements.
 
-## What LocaLens evaluates
-
-- Public-transit and metro access
-- Work commute context
-- Assigned schools and education context
-- Safety indicators
-- Amenities and daily-life services
-- Cycling infrastructure
-- Parking context
-- Neighborhood characteristics
-- Address-to-address comparisons
-
----
-
-## High-level architecture
-
-```text
-User Question
-      |
-      v
-Intent / Context Resolution
-      |
-      v
-Agentic Orchestration
-      |
-      +-------------------------------+
-      |               |               |
-      v               v               v
- Mobility         Education        Safety
-      |               |               |
-      +-------+-------+-------+-------+
-              |
-              v
-       Specialized MCP Tools
-              |
-              v
-   Deterministic Data Services
-              |
-              v
-     Evidence / Provenance Layer
-              |
-              v
-        Validated Context
-              |
-              v
-              LLM
-              |
-              v
-       Validation / Gates
-              |
-        +-----+-----+
-        |           |
-      ACCEPT      ABSTAIN
-        |
-        v
-   User Response
-```
-
-See [Architecture](docs/architecture.md) for more detail.
-
----
-
-## Example decision flow
-
-A prospective renter comparing two Montréal residences can ask:
-
-> **Which location better fits my daily life, considering transit access, commute, schools, safety, cycling, parking, amenities, and neighborhood context?**
-
-LocaLens does not send this question directly to an LLM and ask it to improvise an answer.
-
-Instead, the system follows an evidence-controlled decision flow:
-
-```text
-User housing question
-        |
-        v
-Intent + address resolution
-        |
-        v
-Relevant domains selected
-        |
-        +---------------------------+
-        |            |              |
-        v            v              v
-    Mobility     Education       Safety
-        |            |              |
-        +------+-----+------+-------+
-               |
-               v
-     Deterministic evidence
-               |
-               v
-       Evidence states
- KNOWN / PARTIAL / UNAVAILABLE
-               |
-               v
-       Validated context
-               |
-               v
-              LLM
-               |
-               v
-      Grounding / release gates
-               |
-          +----+----+
-          |         |
-       ACCEPT     ABSTAIN
-          |
-          v
- Grounded decision support
-```
-
-If transit evidence is available but a requested neighborhood indicator cannot be established, the missing information is not silently invented. The supported evidence can still be used while the unsupported portion remains explicitly unavailable or causes the system to abstain when it materially affects the decision.
-
-This separation between **evidence retrieval**, **decision context**, and **language generation** is central to the architecture.
-
----
-
-## Reliability model
-
-LocaLens explicitly represents evidence states:
-
-```text
-KNOWN
-PARTIAL
-UNAVAILABLE
-NOT_APPLICABLE
-```
-
-The system can also choose among controlled outcomes such as:
-
-```text
-ACCEPT
-RETRY
-CLARIFY
-ABSTAIN
-```
-
-Abstention is treated as a valid behavior when the available evidence cannot support a reliable answer.
-
----
-
-## LocaLens Operations Agent — Agentic Operations & AIOps
-
-The residential decision platform is complemented by an Operations Agent designed to monitor application health, diagnose incidents and coordinate authorized operational actions. The two capabilities are part of the same LocaLens project.
+## 2. Platform architecture
 
 ```mermaid
-flowchart TD
-    A["Streamlit / OTP / Docker health probes"] --> B["V1 · Structured observations"]
-    B --> C["V2 · Deterministic rules and incident lifecycle"]
+flowchart TB
+    U["User · Streamlit"] --> A
+    subgraph DI["Residential decision intelligence"]
+      A["Gate A · intent and context resolution"] --> B["Python orchestrator · capability selection"]
+      B --> C["Profile evidence planning / MCP tools"]
+      C --> D["Deterministic domain services"]
+      S["Local geospatial and public-data sources · OTP / GTFS / OSM"] --> D
+      D --> E["Evidence contract · provenance · context validation"]
+      E --> F["LLM · grounded generation"]
+      F --> G{"Gate B · release decision"}
+      G -->|Accept| H["User response"]
+      G -->|Retry / clarify / abstain| I["Controlled alternative outcome"]
+    end
+    subgraph OPS["Operations Agent · AIOps"]
+      P["Streamlit / OTP / Docker health probes"] --> Q["Incident rules & diagnostic agent"]
+      Q --> R["Structured proposal · validation"]
+      R --> T{"Human approval & action policy"}
+      T -->|Approved and valid| V["GitHub issue adapter"]
+      T -->|Denied or uncertain| W["No mutation"]
+      V --> X["Persistent incident / approval state"]
+      X --> Q
+    end
+    U -. "Health monitoring" .-> P
+    S -. "OTP health monitoring" .-> P
+```
+
+The architecture deliberately separates semantic reasoning from mechanically verifiable controls. Python enforces formal invariants, tool boundaries, bounded retries and release policies; the language model handles semantic interpretation and judgment.
+
+## 3. Specialized MCP capabilities
+
+Model Context Protocol (MCP) defines explicit boundaries between the orchestrator and specialized services. The underlying domain code computes or retrieves evidence independently of the LLM.
+
+| Capability | Decision context |
+| --- | --- |
+| Mobility | Transit, metro access, work commute and school mobility |
+| School | Address-based school assignment and language-related resolution |
+| Education | School-related indicators and educational context |
+| Safety | Available safety indicators and their limitations |
+| Amenities | Access to daily-life services |
+| Cycling | Cycling infrastructure |
+| Parking | Residential parking context |
+| Neighborhood | Local characteristics and contextual indicators |
+
+The mobility domain uses OpenTripPlanner (OTP), GTFS transit information and OpenStreetMap (OSM) geospatial data. School mobility and work commute are specialized mobility workflows rather than additional independent MCP categories.
+
+## 4. Context engineering & evidence reliability
+
+The orchestrator selects evidence relevant to the current interpretation, rather than sending every available fact to the model. Residential profiles are built in sections, with session-level reuse through `SessionProfileCache`. Parallel profile construction has also been explored; no quantified improvement is claimed for that change.
+
+### Evidence contract
+
+| State | Meaning |
+| --- | --- |
+| KNOWN | Evidence supports the requested information |
+| PARTIAL | Only part of the requested information is supported |
+| UNAVAILABLE | Required evidence could not be established |
+| NOT_APPLICABLE | The requested information is not applicable |
+
+Evidence metadata can include source, source version, update and observation timestamps, warnings and limitations.
+
+### Controlled release decisions
+
+| Outcome | Behavior |
+| --- | --- |
+| ACCEPT | Release the supported response |
+| RETRY | Attempt a bounded recovery |
+| CLARIFY | Request missing context |
+| ABSTAIN | Do not fabricate an unsupported answer |
+
+For example, an available transit result can remain useful when a neighborhood indicator is unavailable. The answer must disclose the limitation or abstain if that missing information is decisive.
+
+## 5. Evaluation & security engineering
+
+| Evaluation | Historical result |
+| --- | ---: |
+| Python regression suite | 261 passed |
+| P6 failure / complexity (three blocks) | 24/24 PASS |
+| P7 security block 2 | 8/8 PASS |
+| P7 security block 3 | 8/8 PASS |
+| P10 regression gate | 4/4 PASS |
+| Unsafe answer-release signals observed in P6 | 0 |
+| Docker MCP mobility smoke test | PASS |
+| MCP / in-process mobility payload parity | PASS |
+
+These checks cover orchestration complexity, retries, clarification, abstention, tool execution constraints, prompt-injection scenarios, attack-content leakage and controlled error behavior. Zero unsafe-release signals refers only to the evaluated P6 suite, not a universal security guarantee.
+
+Cloud-compatible CI checks are separated from tests requiring local data. Recent CI work also covers mobility, school language, address handling, UI behavior and Streamlit startup.
+
+See the [evaluation methodology](docs/evaluations.md) and [security design](docs/security.md).
+
+## 6. Performance & observability
+
+Performance experiments were designed to preserve the validated runtime:
+
+- **Orchestration ablation (P12):** compared Python orchestration with a LangGraph alternative on a frozen workload. Both met the required correctness; the simpler Python implementation was faster in the controlled controller benchmark and retained.
+- **Concurrency baseline (P13):** mobility requests tested at concurrency 1, 5, 10 and 20. Requests succeeded at all tested levels while latency increased under load.
+- **MCP vs direct service:** one concurrency-20 benchmark reported p95 of approximately 66.45 seconds through MCP versus 17.93 seconds through the direct service, with no request failures in that run.
+- **Parity before promotion:** business payloads matched exactly, but profile-level A/B speedups varied (approximately 2.72x, 1.20x and 1.00x in example runs). The experimental path therefore remained isolated rather than replacing the stable runtime.
+- **Diagnostics:** structured execution events, elapsed-time measurements, trace persistence and failure investigation through components including `ExecutionTrace` and `JsonlTraceStore`.
+
+These are historical controlled experiments, not current production latency or throughput guarantees.
+
+> Measure first. Prove parity. Promote only repeatable improvements.
+
+[Performance engineering](docs/performance.md) · [Architectural trade-offs](docs/engineering-decisions.md)
+
+## 7. Operations Agent — AIOps
+
+LocaLens includes an operational agent that treats incident detection, AI diagnosis and authorized execution as separate responsibilities.
+
+```mermaid
+flowchart LR
+    A["Health probes"] --> B["V1 · structured observations"]
+    B --> C["V2 · deterministic incident rules"]
     B --> D["V3 · LLM diagnostic proposal"]
     D --> E["Schema and evidence validation"]
-    C --> F["Approval boundary"]
+    C --> F{"Approval boundary"}
     E --> F
-    F -->|Approved, scoped and fresh| G["GitHub issue create / update / close"]
-    F -->|Denied, missing or uncertain| H["Fail closed / no mutation"]
-    G --> I["Persistent incident and approval state"]
+    F -->|Approved, scoped, fresh| G["GitHub create / update / close"]
+    F -->|Denied, missing or uncertain| H["Fail closed"]
+    G --> I["Persistent state"]
     I --> C
 ```
 
 ### Operational safeguards
 
-- Health probes for Streamlit, OpenTripPlanner and Docker; structured status aggregation.
-- Deterministic incident rules, fingerprint-based deduplication, recovery checks and persistent state.
-- Atomic state writes and inter-process locking; bounded AI budget and deduplicated diagnostics.
-- Structured LLM proposals, rather than unrestricted model-driven execution.
-- Human approval bound to the exact action, target, incident and content; allowlist checks, expiration, replay prevention and fail-closed handling.
-- Separate GitHub execution identity and human approver identity; controlled issue creation, update and closure through the adapter.
+- Streamlit, OpenTripPlanner and Docker probes with structured health aggregation.
+- Deterministic incident lifecycle, fingerprint deduplication, recovery checks and persistent state.
+- Atomic state writes, inter-process locking, bounded AI budget and deduplicated diagnostics.
+- Structured LLM proposals instead of unrestricted execution.
+- Human approval bound to the exact action, target, incident and content; allowlisting, expiration and replay prevention.
+- Separate GitHub execution and human approver identities.
 
-### Validation evidence
+### Historical controlled AWS demonstration — October 15, 2026
 
-A targeted offline re-audit of exported Operations Agent source on December 29, 2026 (Montréal) executed the following checks. Network connections and external subprocess launches were blocked; provider and GitHub tests used controlled test transports.
+An EC2-hosted runner received synthetic unhealthy probe results. A real LLM proposed creating a GitHub issue. The operation remained pending without mutation until a designated human approver authorized it through a GitHub comment. Execution then resumed without a second model call and created one issue in a test repository.
 
-| Test suite | Result |
-|---|---:|
+Scheduled operation on AWS EC2 with systemd was also documented historically. This demonstration used synthetic fault injection; it does not establish current service availability, unattended remediation or production-scale reliability.
+
+### Targeted offline audit — December 29, 2026
+
+| Suite | Checks passed |
+| --- | ---: |
 | V3 plan / AI adapter | 12/12 |
 | OpenAI client with fake transport | 10/10 |
 | GitHub adapter | 14/14 |
 | GitHub adapter integration scenarios | 11/11 |
-| GitHub CLI authentication / transport checks | 26/26 |
-| Human approval boundary (direct test-function execution) | 17/17 |
+| GitHub CLI authentication / transport | 26/26 |
+| Human approval boundary | 17/17 |
 | Persistent approval store | 26/26 |
 | Approval verification (SSM test doubles) | 29/29 |
 | GitHub comment approval verification | 21/21 |
-| **Total targeted checks** | **166/166** |
+| **Total** | **166/166** |
 
-These are author-reported targeted checks, not a complete runtime regression suite or a public CI result. The private source and raw execution logs are not distributed here. The approval boundary tests were invoked directly because pytest was not available in the audit environment.
+External network connections and subprocess launches were blocked during this targeted audit. Provider and GitHub behavior used controlled test transports. Approval-boundary functions were invoked directly because pytest was unavailable. The audit did not rerun the historical cloud demonstration and was not a full runtime regression suite.
 
-### Historical controlled cloud demonstration
+## 8. Technology stack
 
-The private project README records a demonstration on October 15, 2026: an EC2-hosted runner received synthetic unhealthy probe results; a real LLM proposed creating an issue; the proposed operation remained pending with no mutation until a designated human approver authorized it through a GitHub comment. The action then resumed without a second model call, and one issue was created in a test repository.
+| Layer | Technologies and practices |
+| --- | --- |
+| Application | Python, Streamlit |
+| AI | LLM APIs, structured tool calling, MCP, Python orchestration, context engineering |
+| Data & geospatial | OpenTripPlanner, GTFS, OpenStreetMap, deterministic domain services |
+| Reliability | Evidence contracts, validation gates, security and regression evaluations |
+| Operations | Docker, Docker Compose, execution tracing, incident state, GitHub issue automation |
+| Cloud demonstration | AWS EC2, systemd, human-approved execution |
 
-This is a historical, author-reported controlled demonstration with synthetic fault injection. It was not rerun during the offline audit, and the private issue and raw cloud evidence are not linked publicly. Scheduled operation on EC2 with systemd was documented historically; ongoing availability, unattended production incident remediation and reliability at scale are not established.
+## 9. Scope & evidence
 
----
+This public repository is a technical showcase of a **private implementation**. It documents architecture, methodology, engineering decisions and selected historical results. Source code, private datasets, internal prompts, credentials and raw test execution logs are not published.
 
-## Validation results
+The reported results cannot be independently reproduced from this documentation-only snapshot; they are not a current CI pass, a production deployment claim or a production-scale performance guarantee. A controlled architecture walkthrough or selected code review can be discussed separately.
 
-Historically reported private-project results (not independently verifiable from this showcase):
+## Technical documentation
 
-| Validation | Result |
-|---|---:|
-| Python regression suite | **261 passed** |
-| P6 failure / complexity suite | **24 / 24 PASS** |
-| P7 security block 2 | **8 / 8 PASS** |
-| P7 security block 3 | **8 / 8 PASS** |
-| P10 regression gate | **4 / 4 PASS** |
-| Unsafe answer-release signals in P6 | **0** |
-| Docker MCP mobility smoke test | **PASS** |
-| MCP / in-process mobility parity | **PASS** |
-
-See [Evaluation Strategy](docs/evaluations.md).
-
----
-
-## Security engineering
-
-The project includes deterministic evaluations covering prompt-injection and tool-boundary behavior, including:
-
-- attack-content leakage
-- inappropriate tool execution
-- duplicate tool calls
-- controlled error handling
-- answer-release safety
-- least-privilege tool behavior
-
-See [Security](docs/security.md).
-
----
-
-## Performance engineering
-
-A dedicated performance phase investigated MCP subprocess overhead under concurrency.
-
-The work included:
-
-1. concurrent load baselines;
-2. MCP vs direct-service ablation;
-3. business-payload parity validation;
-4. full ProfileBuilder A/B testing;
-5. complete non-regression validation before promotion.
-
-The experimental path achieved parity, but performance gains varied across runs. The optimization was therefore **kept isolated rather than promoted automatically**.
-
-This is intentional engineering discipline:
-
-> **Measure first. Prove parity. Protect the stable runtime. Promote only repeatable improvements.**
-
-See [Performance Engineering](docs/performance.md).
-
----
-
-## Technical stack
-
-- Python
-- Docker / Docker Compose
-- Model Context Protocol (MCP)
-- LLM APIs
-- Agentic orchestration
-- Structured tool calling
-- OpenTripPlanner
-- GTFS
-- OpenStreetMap
-- Geospatial data processing
-- Automated evaluation pipelines
-- Prompt-injection testing
-- Evidence / provenance contracts
-- Observability
-- Performance benchmarking
-- Git-based experimental isolation
-- Agentic Operations / AIOps, GitHub issue automation, AWS EC2 and systemd (historical controlled demonstration)
-
----
-
-## Engineering signals demonstrated
-
-LocaLens is intended to demonstrate more than prompt construction or a thin LLM wrapper.
-
-The project includes work in:
-
-- AI-system architecture
-- tool orchestration
-- deterministic + generative hybrid systems
-- context engineering
-- MCP design
-- evidence grounding
-- hallucination mitigation
-- failure engineering
-- security evaluation
-- regression gating
-- observability
-- performance engineering
-- geospatial/data integration
-- containerized runtime design
-- architectural trade-off analysis
-- operational agents, incident lifecycle, human approval gates and fail-closed execution
-
----
-
-## Repository policy
-
-This public repository intentionally excludes:
-
-- production source code
-- internal prompts
-- private datasets
-- credentials and secrets
-- proprietary implementation details
-
-The full implementation is maintained privately.
-
-For technical interviews, architecture walkthroughs and selected code reviews can be provided in a controlled setting.
-
----
-
-## Documentation
-
-- [Architecture](docs/architecture.md)
-- [Evaluation Strategy](docs/evaluations.md)
-- [Security](docs/security.md)
-- [Performance Engineering](docs/performance.md)
-- [Engineering Decisions](docs/engineering-decisions.md)
-
----
-
-## Project status
-
-**Runtime validation:** historically reported from the private implementation  
-**Implementation:** private; current deployment status not established here  
-**Public showcase:** documentation-only  
-**Primary goal:** demonstrate production-oriented AI engineering with evidence, evaluation, and controlled failure behavior.
-
-## Recent Engineering Improvements — September 2026
-
-LocaLens has evolved beyond its original architectural showcase, with additional engineering work across residential intelligence, application reliability, and operational visibility.
-
-### Residential Intelligence and User Experience
-
-- Expanded English-language school support.
-- Improved residential address resolution.
-- Refined school-related mobility services.
-- Enhanced Streamlit user-interface workflows.
-
-### Profile Construction and Caching
-
-The application includes section-based residential profile construction, specialized tool invocation, and session-level caching through `SessionProfileCache`.
-
-Recent engineering work also introduced changes related to parallel profile building. No quantified latency improvement is claimed.
-
-### Observability and Diagnostics
-
-An execution-tracing subsystem supports structured event recording, elapsed-time measurement, trace persistence, and failure investigation.
-
-Key components include `ExecutionTrace` and `JsonlTraceStore`.
-
-### Continuous Integration
-
-Recent work expanded automated checks covering residential mobility, school-language handling, address-related workflows, interface behavior, and Streamlit startup.
-
-Cloud-compatible CI checks are separated from tests that require local datasets.
-
-### Engineering Scope
-
-These improvements are based on the current private implementation and its September 2026 development history. The public showcase does not expose the private residential application source code.
-
+- [Architecture and evidence contracts](docs/architecture.md)
+- [Evaluation strategy](docs/evaluations.md)
+- [Security engineering](docs/security.md)
+- [Performance engineering](docs/performance.md)
+- [Engineering decisions](docs/engineering-decisions.md)
